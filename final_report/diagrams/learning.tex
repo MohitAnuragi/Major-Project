@@ -1,0 +1,23 @@
+\begin{tikzpicture}[node distance=5.5mm]
+  \node[box, minimum width=74mm] (i) {Start of pass: load the pre-trained Q-table (warm)\\or set $Q=0$ (cold)};
+  \node[box, minimum width=74mm, below=of i] (o) {Read counters, estimate load and cause, form state $s$};
+  \node[dec, below=of o] (d) {random $<\varepsilon$?};
+  \node[box, below left=8mm and 1mm of d, minimum width=32mm] (x) {Explore:\\random action};
+  \node[box, below right=8mm and 1mm of d, minimum width=32mm] (g) {Exploit:\\$\arg\max_a Q(s,a)$};
+  \node[box, minimum width=74mm, below=25mm of d] (a) {Apply $(p,\mathrm{BI},\text{profile})$ for one 320 ms epoch};
+  \node[box, minimum width=74mm, below=of a] (r) {Compute reward $r$, observe next state $s'$};
+  \node[box, minimum width=74mm, below=of r] (u) {Update $Q(s,a)$, decay $\varepsilon$};
+  \node[dec, below=of u] (e) {pass over?};
+  \node[box, minimum width=40mm, below=7mm of e] (z) {Store metrics, stop};
+  \draw[arr] (i) -- (o);
+  \draw[arr] (o) -- (d);
+  \draw[arr] (d.west) -| node[pos=0.25,above,lab]{yes} (x.north);
+  \draw[arr] (d.east) -| node[pos=0.25,above,lab]{no} (g.north);
+  \draw[arr] (x.south) -- (x.south |- a.north);
+  \draw[arr] (g.south) -- (g.south |- a.north);
+  \draw[arr] (a) -- (r);
+  \draw[arr] (r) -- (u);
+  \draw[arr] (u) -- (e);
+  \draw[arr] (e) -- node[right,lab]{yes} (z);
+  \draw[arr] (e.west) -- node[pos=0.12,above,lab]{no} ++(-38mm,0) |- (o.west);
+\end{tikzpicture}

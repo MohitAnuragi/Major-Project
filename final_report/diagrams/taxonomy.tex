@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[box, minimum width=42mm] (b) {Cluster B\\NB-IoT NTN physical\\and timing layer};
+  \node[box, minimum width=42mm, left=of b] (a) {Cluster A\\Learning-based access\\control, terrestrial};
+  \node[box, minimum width=42mm, right=of b] (c) {Cluster C\\Access control for\\LEO satellites};
+  \node[box, above=of b] (t) {Random-access control for LEO satellite IoT};
+  \node[box, minimum width=138mm, below=of b] (w) {This work: cause-aware tabular Q-learning of barring,\\backoff and repetitions for NB-IoT NTN};
+  \draw[arr] (t) -- (b);
+  \draw[arr] (t.south) -- ++(0,-3.5mm) -| (a.north);
+  \draw[arr] (t.south) -- ++(0,-3.5mm) -| (c.north);
+  \draw[arr] (b) -- (w);
+  \draw[arr] (a.south) -- (a.south |- w.north);
+  \draw[arr] (c.south) -- (c.south |- w.north);
+\end{tikzpicture}

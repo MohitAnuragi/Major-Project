@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+  \node[box, minimum width=28mm] (u) at (0,0) {Meter (UE)};
+  \node[box, minimum width=28mm] (g) at (7.2,0) {Satellite base station};
+  \draw (u.south) -- (0,-4.7);
+  \draw (g.south) -- (7.2,-4.7);
+  \foreach \y/\t/\a/\b in {-1.3/{Msg1: preamble}/0/7.2, -2.3/{Msg2: random-access response}/7.2/0,
+      -3.3/{Msg3: scheduled transmission}/0/7.2, -4.3/{Msg4: contention resolution}/7.2/0}
+    \draw[arr] (\a,\y) -- node[above,lab]{\t} (\b,\y);
+  \node[box, anchor=west] (f1) at (8.6,-1.3) {Collision or\\detection miss};
+  \node[box, anchor=west] (f3) at (8.6,-3.3) {Timeout\\(stale GNSS fix)};
+  \draw[arr] (7.2,-1.3) -- (f1.west);
+  \draw[arr] (7.2,-3.3) -- (f3.west);
+\end{tikzpicture}

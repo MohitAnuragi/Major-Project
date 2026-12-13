@@ -1,0 +1,19 @@
+\begin{tikzpicture}[node distance=4.5mm]
+  \tikzset{b/.style={box, minimum width=88mm, minimum height=9.5mm}}
+  \node[b] (i) {Load the pre-trained Q-table};
+  \node[b, below=of i] (o) {Read counters, form state $s$};
+  \node[dec, below=of o] (d) {random $<\varepsilon$?};
+  \node[box, below left=3mm and -6mm of d, minimum width=38mm] (x) {Explore:\\random action};
+  \node[box, below right=3mm and -6mm of d, minimum width=38mm] (g) {Exploit:\\best $Q(s,a)$};
+  \node[b, below=21mm of d] (a) {Apply action for one 320 ms epoch};
+  \node[b, below=of a] (r) {Compute reward, update $Q(s,a)$};
+  \node[dec, below=of r] (e) {pass over?};
+  \node[box, minimum width=40mm, below=6mm of e] (z) {Store metrics, stop};
+  \draw[arr] (i) -- (o); \draw[arr] (o) -- (d);
+  \draw[arr] (d.west) -| node[pos=0.25,above,lab]{yes} (x.north);
+  \draw[arr] (d.east) -| node[pos=0.25,above,lab]{no} (g.north);
+  \draw[arr] (x.south) -- (x.south |- a.north); \draw[arr] (g.south) -- (g.south |- a.north);
+  \draw[arr] (a) -- (r); \draw[arr] (r) -- (e);
+  \draw[arr] (e) -- node[right,lab]{yes} (z);
+  \draw[arr] (e.west) -- node[pos=0.2,above,lab]{no} (e.west -| -5.4,0) |- (o.west);
+\end{tikzpicture}

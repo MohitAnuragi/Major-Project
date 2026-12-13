@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \tikzset{b/.style={box, minimum width=54mm, minimum height=13mm}}
+  \node[b] (m) {\textbf{Detection miss}\\preamble too weak};
+  \node[b, left=of m] (c) {\textbf{Collision}\\same subcarrier};
+  \node[b, right=of m] (t) {\textbf{Timeout}\\stale GNSS timing};
+  \node[b, minimum width=76mm, above=of m] (f) {\textbf{Random-access attempt fails}};
+  \node[b, below=of c] (c2) {Remedy: more barring\\or longer backoff};
+  \node[b, below=of m] (m2) {Remedy: more\\repetitions};
+  \node[b, below=of t] (t2) {Remedy: retry later\\with a fresh fix};
+  \node[b, minimum width=174mm, below=of m2] (w) {Fixed terrestrial settings treat all three failures the same way};
+  \draw[arr] (f) -- (m);
+  \draw[arr] (f.south) -- ++(0,-4mm) -| (c.north);
+  \draw[arr] (f.south) -- ++(0,-4mm) -| (t.north);
+  \foreach \x/\y in {c/c2,m/m2,t/t2}{\draw[arr] (\x) -- (\y); \draw[arr] (\y.south) -- (\y.south |- w.north);}
+\end{tikzpicture}

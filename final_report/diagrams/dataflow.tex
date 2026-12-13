@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=9mm and 7mm]
+  \node[box, minimum width=38mm, minimum height=13mm] (cfg) {Configuration and TLEs\\\texttt{default.yaml}};
+  \node[box, minimum width=38mm, minimum height=13mm, right=of cfg] (orb) {Orbit and channel\\\texttt{orbit}, \texttt{channel}};
+  \node[box, minimum width=38mm, minimum height=13mm, right=of orb] (sim) {Random-access simulator\\\texttt{nprach}};
+  \node[box, minimum width=38mm, minimum height=13mm, below=of sim] (ctl) {Controllers\\\texttt{mdp}, \texttt{agent}, \texttt{baselines}};
+  \node[box, minimum width=38mm, minimum height=13mm, left=of ctl] (exp) {Campaigns and sweeps\\\texttt{experiment}};
+  \node[box, minimum width=38mm, minimum height=13mm, left=of exp] (out) {Tests, tables, figures\\\texttt{stats}, \texttt{plots}};
+  \draw[arr] (cfg) -- (orb);
+  \draw[arr] (orb) -- (sim);
+  \draw[arr] ([xshift=-5mm]sim.south) -- node[left,lab]{counters} ([xshift=-5mm]ctl.north);
+  \draw[arr] ([xshift=5mm]ctl.north) -- node[right,lab]{action} ([xshift=5mm]sim.south);
+  \draw[arr] (ctl) -- (exp);
+  \draw[arr] (exp) -- (out);
+\end{tikzpicture}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=12mm and 14mm, every node/.append style={}]
+  \tikzset{b/.style={box, minimum width=72mm, minimum height=17mm}}
+  \node[b] (env) {Satellite link and meters\\(random-access process)};
+  \node[b, right=of env] (cnt) {NPRACH counters\\idle, detected, collided, Msg3 fail};
+  \node[b, below=of cnt] (est) {Maximum-likelihood estimator\\load, collisions, misses, timeouts};
+  \node[b, below=of est] (st) {State $s$ (108) and reward $r_t$};
+  \node[b, left=of st] (q) {Q-table, $108\times60$\\$\varepsilon$-greedy choice};
+  \node[b, above=of q] (act) {Action\\barring, backoff, repetitions};
+  \node[b, below=10mm of st] (eph) {Ephemeris\\elevation, pass phase};
+  \draw[arr] (env) -- (cnt); \draw[arr] (cnt) -- (est); \draw[arr] (est) -- (st);
+  \draw[arr] (eph) -- (st); \draw[arr] (st) -- (q); \draw[arr] (q) -- (act);
+  \draw[arr] (act) -- node[right=1mm,lab]{next epoch\\(320 ms)} (env);
+\end{tikzpicture}

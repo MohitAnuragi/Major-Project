@@ -1,0 +1,11 @@
+\begin{tikzpicture}[node distance=8mm]
+  \node[box, minimum width=30mm] (ue) {Smart meters\\(NB-IoT UEs)};
+  \node[box, minimum width=34mm, right=33mm of ue] (sat) {LEO satellite\\(base station)};
+  \node[box, minimum width=27mm, right=18mm of sat] (gw) {Ground gateway,\\core network};
+  \node[box, minimum width=34mm, below=15mm of sat] (ctl) {Q-learning RACH\\controller (this work)};
+  \draw[arr] ([yshift=1.8mm]ue.east) -- node[above,lab]{preamble, Msg3} ([yshift=1.8mm]sat.west);
+  \draw[arr] ([yshift=-1.8mm]sat.west) -- node[below,lab]{Msg2, Msg4} ([yshift=-1.8mm]ue.east);
+  \draw[arr,{Latex[length=2.2mm]}-{Latex[length=2.2mm]}] (sat) -- (gw);
+  \draw[arr] (sat) -- node[right,lab]{receiver counters,\\ephemeris} (ctl);
+  \draw[arr] (ctl) -| node[pos=0.25,below,lab]{barring factor,\\backoff, repetitions} (ue);
+\end{tikzpicture}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[node distance=5mm]
+  \node[box, minimum width=88mm] (a) {Build the pass: elevation, range, delay, SNR series};
+  \node[box, minimum width=88mm, below=of a] (b) {Create meters: arrival times, coupling loss, GNSS quality};
+  \node[box, minimum width=88mm, below=of b] (c) {Controller chooses the action for this epoch};
+  \node[box, minimum width=88mm, below=of c] (d) {Barring check, CE level, subcarrier choice, preamble};
+  \node[box, minimum width=88mm, below=of d] (e) {Resolve: success, collision, miss or timeout};
+  \node[box, minimum width=88mm, below=of e] (f) {Backoff, CE-level change or drop; pass counters to controller};
+  \node[dec, below=of f] (g) {last epoch?};
+  \node[box, minimum width=50mm, below=7mm of g] (h) {Write per-run metrics and logs};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[arr] (\x) -- (\y);
+  \draw[arr] (g) -- node[right,lab]{yes} (h);
+  \draw[arr] (g.east) -- node[pos=0.12,above,lab]{no} ++(42mm,0) |- (c.east);
+\end{tikzpicture}

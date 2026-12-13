@@ -1,0 +1,1033 @@
+% Final B.Tech. project report. Build: latexmk -pdf report.tex
+\documentclass[12pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,textcomp}
+\usepackage[left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,longtable,tabularx}
+\usepackage{enumitem,setspace,caption,cite}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\LARGE\bfseries}{\chaptertitlename\ \thechapter}{4pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-12pt}{16pt}
+\usepackage{tikz}
+\input{diagrams/style}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Q-Learning Based RACH Parameter Optimization for NB-IoT Non-Terrestrial Networks},
+  pdfauthor={Kashish Bhutia, Ketan Arora, Patel Purvil Pravinkumar, Atharva Khokale}}
+\graphicspath{{figs/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+\renewcommand{\bibname}{References}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.7}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.75}
+\newcommand{\Psd}{P_s^{\le D}}
+\newcommand{\diagram}[1]{\input{diagrams/#1}}
+\newcommand{\fronthead}[1]{\clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}%
+  \begin{center}{\LARGE\bfseries\MakeUppercase{#1}}\end{center}\vspace{6mm}}
+\newcommand{\ProjectTitle}{Q-Learning Based RACH Parameter Optimization for NB-IoT Non-Terrestrial Networks}
+\makeatletter
+\def\bstctlcite#1{\@bsphack\if@filesw\immediate\write\@auxout{\string\citation{#1}}\fi\@esphack}
+\makeatother
+
+\begin{document}
+\bstctlcite{BSTcontrol}
+\pagenumbering{roman}
+
+%======================================================================= title page
+\begin{titlepage}
+\centering\singlespacing
+{\LARGE\bfseries \ProjectTitle\par}
+\vspace{9mm}
+{\large A project report\\[2mm] submitted by\par}
+\vspace{8mm}
+{\large
+\begin{tabular}{c@{\hspace{14mm}}c}
+\textit{Kashish Bhutia} & \textit{Ketan Arora}\\
+{\normalsize(2023KUEC2040)} & {\normalsize(2023KUEC2054)}\\[4mm]
+\textit{Patel Purvil Pravinkumar} & \textit{Atharva Khokale}\\
+{\normalsize(2023KUEC2055)} & {\normalsize(2023KUEC2053)}
+\end{tabular}\par}
+\vspace{9mm}
+{\large under the supervision of\\[3mm] {\Large\itshape Dr.\ Parikshit Kishor Singh}\par}
+\vspace{10mm}
+{\large in partial fulfilment of\\[1mm] the requirements for the degree of\\[4mm]
+{\Large Bachelor of Technology\\[1mm] in Electronics and Communication Engineering}\par}
+\vspace{8mm}
+to the\\[6mm]
+\includegraphics[width=34mm]{iiitk_logo}\\[6mm]
+{\large Department of Electronics and Communication Engineering\\[1mm]
+Indian Institute of Information Technology Kota\par}
+\vspace{2mm}
+December 2026
+\end{titlepage}
+\setcounter{page}{2}
+
+%======================================================================= front matter
+\fronthead{Declaration}
+We hereby declare that the work reported in the project titled \textbf{``\ProjectTitle''}, submitted for the partial
+fulfilment of the B.Tech.\ degree at the Department of Electronics and Communication Engineering, IIIT Kota, is a record
+of our own work carried out under the supervision of \textit{Dr.\ Parikshit Kishor Singh}. Work taken from other sources
+has been cited. This work has not been submitted, in part or in full, for any other degree or diploma.
+
+\vspace{16mm}
+\noindent\begin{tabularx}{\textwidth}{@{}X X@{}}
+\rule{50mm}{0.4pt} & \rule{50mm}{0.4pt}\\
+Kashish Bhutia & Ketan Arora\\
+(2023KUEC2040) & (2023KUEC2054)\\[14mm]
+\rule{50mm}{0.4pt} & \rule{50mm}{0.4pt}\\
+Patel Purvil Pravinkumar & Atharva Khokale\\
+(2023KUEC2055) & (2023KUEC2053)
+\end{tabularx}
+
+\vspace{14mm}
+\noindent Place: IIIT Kota \hfill Date: \rule{35mm}{0.4pt}
+
+\fronthead{Certificate}
+\begin{sloppypar}\noindent It is certified that \textbf{Kashish Bhutia (2023KUEC2040)}, \textbf{Ketan Arora (2023KUEC2054)}, \textbf{Patel Purvil
+Pravinkumar (2023KUEC2055)} and \textbf{Atharva Khokale (2023KUEC2053)} have submitted this project under my supervision
+for partial fulfilment of the B.Tech.\ degree in Electronics and Communication Engineering on the topic
+\textbf{``\ProjectTitle''}. It is further certified that the above candidates have carried out the project work under my
+guidance during the academic session 2026--2027 at the Department of Electronics and Communication Engineering, IIIT Kota.\end{sloppypar}
+
+\vspace{24mm}
+\noindent\begin{tabularx}{\textwidth}{@{}X X@{}}
+\rule{55mm}{0.4pt} & \rule{55mm}{0.4pt}\\
+\textbf{Dr.\ Parikshit Kishor Singh} & \textbf{Head of the Department}\\
+Supervisor & Department of ECE\\
+Department of ECE, IIIT Kota & IIIT Kota
+\end{tabularx}
+
+\vspace{14mm}
+\noindent Place: IIIT Kota \hfill Date: \rule{35mm}{0.4pt}
+
+\fronthead{Acknowledgement}
+We express our sincere gratitude to our supervisor, \textbf{Dr.\ Parikshit Kishor Singh}, Department of Electronics and
+Communication Engineering, IIIT Kota, for his continuous guidance. His questions on what a satellite receiver can actually
+observe, and his insistence that every number be traceable to a file, changed the direction of this work more than once.
+
+We are grateful to \textbf{Mr.\ Sandeep Kumar} for his help with the simulation runs and the result files, and for his
+careful reading of the early drafts.
+
+We thank the Head of the Department and the faculty of the Department of Electronics and Communication Engineering for the
+academic environment, and the Institute for the computing resources used in this study. We also acknowledge the public
+two-line elements of the Sateliot constellation, the 3GPP specifications and the open-source Python scientific stack.
+
+Finally, we thank our families and friends for their patience and support.
+
+\vspace{10mm}
+\begin{flushright}
+Kashish Bhutia\\ Ketan Arora\\ Patel Purvil Pravinkumar\\ Atharva Khokale
+\end{flushright}
+
+\fronthead{Abstract}
+Narrowband Internet of Things (NB-IoT) over low-Earth-orbit (LEO) satellites can connect smart meters that no terrestrial
+network reaches. Its random-access parameters, however, are still set as in a static terrestrial cell, although the uplink
+signal-to-noise ratio changes by about 15~dB during one satellite pass. This report studies a lightweight tabular
+Q-learning controller that jointly sets the access-barring factor, the Backoff Indicator and the NPRACH repetition profile
+every 320~ms. It uses only what a base station can observe: idle, detected and collided subcarriers, Msg3 failures, and
+the satellite position. A maximum-likelihood estimator turns these counts into the offered load and the dominant failure
+cause: collision, detection miss or timeout.
+
+The controller is evaluated on 14 real passes of an NB-IoT nanosatellite with 10 traffic seeds each, against five baselines
+and two ablations. At the nominal load of 1000 meters it serves 66.8\,\% of them within 10~s. This matches a static
+NTN-aware configuration (66.3\,\%) with 9\,\% less preamble airtime and 3.9 percentage points (pp) fewer dropped meters.
+A channel-aware heuristic and the best fixed configuration serve 6.1 and 7.7~pp more, but use about 60\,\% more airtime.
+At three to five times the nominal load the order reverses, and the controller leads both by 4.4--8.1~pp. Separating the
+failure causes in the reward adds about 1.5~pp. Two results are negative: a table trained on a terrestrial channel is
+1.3~pp better at nominal load, and a fixed configuration re-tuned for the heavy load still beats the controller there. The
+controller is therefore an energy-saving choice when the load is not known in advance, not a uniform improvement.
+
+\medskip
+\noindent\textbf{Keywords:} NB-IoT, non-terrestrial networks, LEO satellite, random access, access barring, NPRACH,
+Q-learning, smart meters.
+
+\clearpage
+\begingroup\singlespacing
+\tableofcontents
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}\listoffigures
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listtablename}\listoftables
+\endgroup
+
+\fronthead{List of Abbreviations}
+\begingroup\singlespacing\small
+\noindent\begin{tabular}{@{}ll@{\hspace{5mm}}ll@{}}
+ACB & Access Class Barring & MDP & Markov Decision Process\\
+AMI & Advanced Metering Infrastructure & NB-IoT & Narrowband Internet of Things\\
+BI & Backoff Indicator & NPRACH & Narrowband Physical RACH\\
+CE & Coverage Enhancement & NTN & Non-Terrestrial Network\\
+CI & Confidence Interval & pp & Percentage points\\
+CP & Cyclic Prefix & RACH & Random-Access Channel\\
+EIRP & Equiv.\ Isotropic Radiated Power & RL & Reinforcement Learning\\
+FSPL & Free-Space Path Loss & SGP4 & Simplified Gen.\ Perturbations 4\\
+GNSS & Global Navigation Satellite System & SIB & System Information Block\\
+IoT & Internet of Things & SNR & Signal-to-Noise Ratio\\
+LEO & Low Earth Orbit & TLE & Two-Line Element set\\
+ & & UE & User Equipment (here, a meter)
+\end{tabular}
+\endgroup
+
+\clearpage
+\pagenumbering{arabic}
+
+%======================================================================= 1
+\chapter{Introduction}
+\section{Background}
+Advanced metering infrastructure (AMI) expects every consumer meter to report its readings periodically and to report
+outages and tamper alarms within seconds. In cities a cellular network is already available. Rural feeders, hill areas and
+island grids often have no terrestrial coverage at all, and building a backhaul for every meter is not economical.
+
+NB-IoT was designed for this kind of device: a battery-powered sensor that sends a few hundred bytes a day. It uses a
+180~kHz carrier, narrow single-tone uplinks, and coverage enhancement through repetition. Release~17 extended NB-IoT to
+non-terrestrial networks (NTN), so the same meter can reach a LEO satellite~\cite{3gpp36763,le2024survey}.
+
+The satellite link is not a static channel. A satellite at about 577~km stays above a $10^\circ$ elevation mask for six to
+eight minutes. During a high pass the slant range changes by a factor of about three, the received signal by about 15~dB,
+and the one-way delay between 1.9 and 6.3~ms. The raw Doppler shift reaches tens of
+kilohertz~\cite{dwivedi2024efficient,chougrani2022nbiot}. A meter that sees the satellite near the horizon needs many
+preamble repetitions to be detected; one that sees it overhead does not. The access parameters, nevertheless, are normally
+fixed in advance for the whole pass.
+
+\section{Motivation}
+A random-access attempt can fail for three reasons, and each calls for a different response:
+\begin{itemize}
+\item \textbf{Collision:} two or more meters pick the same subcarrier. The remedy is stronger barring or longer backoff.
+\item \textbf{Detection miss:} a lone preamble arrives too weak. The remedy is more repetitions, which cost airtime.
+\item \textbf{Timeout:} the preamble is detected, but the meter's timing is wrong because its GNSS fix is stale, so its
+Msg3 is lost. The remedy is a later retry with a fresh fix.
+\end{itemize}
+A controller that sees only ``the attempt failed'' may read a coverage problem as congestion. It then raises barring, which
+delays meters that would have succeeded and does nothing for the weak ones. The receiver has enough information to do
+better: it knows which subcarriers were idle, which carried a detected preamble, and which were flagged by an early
+collision detector~\cite{jeong2025mtecd,jeong2026isc}. Misses leave no direct trace, but their number can be inferred
+statistically.
+
+\section{Problem Statement}
+Consider one LEO satellite pass over an area with $N$ NB-IoT smart meters (Figure~\ref{fig:system}). Every 320~ms, and from
+observable information only, the base station must choose
+\[
+\bigl(\,p,\ \mathrm{BI},\ \text{repetition profile}\,\bigr),
+\]
+where $p$ is the fraction of access classes left unbarred, BI is the Backoff Indicator, and the repetition profile sets the
+number of preamble repetitions per coverage level. The goal is to maximise the fraction of meters served within a deadline
+of $D=10$~s while keeping the preamble airtime per served meter low. The controller does not know the number of meters,
+their losses or their GNSS quality, and it must be useful within a single pass.
+
+\begin{figure}[htb]\centering
+\diagram{system}
+\caption{System view. The satellite acts as the base station. The controller reads the receiver counters and the ephemeris,
+and returns the access parameters to the meters.}
+\label{fig:system}
+\end{figure}
+
+\section{Objectives}
+\begin{enumerate}
+\item Build a simulator of NB-IoT random access over real LEO passes, anchored to 3GPP parameters.
+\item Estimate the offered load and the dominant failure cause from counters that a base station already has.
+\item Formulate the joint choice of barring, backoff and repetitions as a Markov decision process and solve it with tabular
+Q-learning.
+\item Compare the controller with static, heuristic, terrestrial-trained and best-fixed baselines using paired tests, and
+report negative results as well as positive ones.
+\end{enumerate}
+
+\section{Contributions}
+\begin{enumerate}
+\item \textbf{An observable, cause-aware controller.} A 108-state, 60-action Q-table (52~kB) that adapts three access
+parameters together, using no ground-truth information.
+\item \textbf{A standards-anchored simulator} with SGP4 orbits from real two-line elements, the TR~38.821 Set-4 link budget,
+a detection curve fixed at the TS~36.104 requirements, three coverage levels and GNSS-related timeouts.
+\item \textbf{A controlled evaluation} over 140 paired runs per scheme, with five baselines, two ablations, sensitivity
+sweeps and one design iteration that was declared before it was run.
+\end{enumerate}
+
+\section{Report Organisation}
+Chapter~\ref{ch:background} gives the technical background and Chapter~\ref{ch:literature} reviews the literature.
+Chapter~\ref{ch:system} describes the system model, Chapter~\ref{ch:controller} the controller and
+Chapter~\ref{ch:implementation} the software. Chapter~\ref{ch:results} presents the results, and
+Chapter~\ref{ch:conclusion} concludes. The appendices list all parameters and the steps to reproduce the study.
+
+%======================================================================= 2
+\chapter{Background}\label{ch:background}
+\section{NB-IoT Random Access}
+A meter with data to send starts a four-message procedure (Figure~\ref{fig:procedure}). It transmits a preamble on the
+narrowband physical random-access channel (NPRACH), receives a response with a grant, sends Msg3, and waits for contention
+resolution. The preamble is the only message sent without a grant, so it is the only place where meters can collide.
+
+\begin{figure}[htb]\centering
+\resizebox{.98\textwidth}{!}{\diagram{procedure}}
+\caption{Four-message random-access procedure and the points at which an attempt can fail.}
+\label{fig:procedure}
+\end{figure}
+
+This work uses preamble format~1, with a cyclic prefix of 266.7~\textmu s and four symbol groups of 1.6~ms, that is, 6.4~ms
+per repetition~\cite{3gpp36211}. Coverage is extended by repetition. There are three coverage-enhancement (CE) levels; a
+meter measures its signal and selects one (Figure~\ref{fig:pools}). Weak meters transmit for longer, which raises their
+chance of detection but occupies the channel and the battery for longer.
+
+\begin{figure}[htb]\centering
+\diagram{pools}
+\caption{Coverage-enhancement levels and the split of the 48 NPRACH subcarriers used in this work. A meter picks one
+subcarrier of its pool at random.}
+\label{fig:pools}
+\end{figure}
+
+\section{The Three Control Parameters}
+\begin{description}[leftmargin=0pt]
+\item[Access barring.] NB-IoT has no probabilistic barring factor as in LTE. It broadcasts a bitmap over access classes in
+SIB14-NB~\cite{3gpp36331}. In this report, $p$ is the fraction of classes left unbarred. A barred meter waits and tries
+again.
+\item[Backoff Indicator.] After a failure a meter waits a random time in $[0,\mathrm{BI}]$. The controller uses four of the
+values in the NB-IoT table of TS~36.321~\cite{3gpp36321}: 256, 1024, 4096 and 16384~ms.
+\item[Repetition profile.] The number of repetitions per preamble attempt at each CE level, set by
+\texttt{numRepetitionsPerPreambleAttempt}~\cite{3gpp36331}.
+\end{description}
+After four failures a meter moves up one CE level, and after ten attempts it is dropped. Both counts are configurable in the
+standard~\cite{3gpp36321,3gpp36331}; the values here are design choices.
+
+\section{The LEO Channel}
+At $10^\circ$ elevation the slant range from a 577~km orbit is about 1880~km, against 577~km at zenith. Free-space loss
+alone therefore changes by about 10~dB, and the antenna pattern adds the rest of the 15~dB swing. Raw Doppler at 2~GHz
+reaches tens of kilohertz~\cite{chougrani2022nbiot,shen2025leo}. Release~17 assumes that the device has GNSS and
+pre-compensates delay and Doppler from its own position and the broadcast ephemeris. The residual Doppler is then about
+10~Hz~\cite{r12100601}; Lee \textit{et al.} tested up to 250~Hz~\cite{lee2025dl}. This is below 7\,\% of the 3.75~kHz
+subcarrier spacing, so residual Doppler is not modelled here. Meters whose GNSS fix is stale are modelled separately and
+are the source of timeouts.
+
+\section{Q-Learning}
+Q-learning~\cite{watkins1992} learns a table $Q(s,a)$ of the long-term value of taking action $a$ in state $s$. After each
+step it updates one entry:
+\begin{equation}
+Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\alpha\Bigl[r_t+\gamma\max_{a'}Q(s_{t+1},a')-Q(s_t,a_t)\Bigr],
+\label{eq:q}
+\end{equation}
+where $r_t$ is the reward, $\alpha$ the learning rate and $\gamma$ the discount factor. With probability $\varepsilon$ the
+agent tries a random action; otherwise it takes the best known one.
+
+A table suits this problem. One pass offers only about 1140--1530 decisions, which is little data for training a deep
+network from scratch, while the parameters themselves take few discrete values. A table is also small and can be inspected.
+
+%======================================================================= 3
+\chapter{Literature Review}\label{ch:literature}
+The related work falls into three clusters (Figure~\ref{fig:taxonomy}).
+
+\begin{figure}[htb]\centering
+\resizebox{.95\textwidth}{!}{\diagram{taxonomy}}
+\caption{Clusters of related work and the position of this project.}
+\label{fig:taxonomy}
+\end{figure}
+
+\section{Cluster A: Learning-Based Access Control on the Ground}
+Tello-Oquendo \textit{et al.}~\cite{tello2018acb} analysed access class barring in LTE-A. With 30\,000 devices arriving
+within 10~s, access success rises from 31\,\% without barring to 97.4\,\% with a barring rate of 0.5 and a barring time of
+4~s. This shows how much one well-chosen configuration can achieve.
+
+Jiang \textit{et al.}~\cite{jiang2019rl} applied tabular, linear-approximation and deep Q-learning to the NB-IoT uplink
+configuration and outperformed load-estimation heuristics. The approximate methods reached almost the same performance as
+the table with much less training. This is the closest methodological precedent, but the channel is terrestrial and neither
+barring nor backoff is adapted. Bui and Pham~\cite{bui2020drlacb} used deep reinforcement learning for energy-efficient
+barring. Abera \textit{et al.}~\cite{abera2025ddqn} used a duelling double deep Q-network and kept access success above
+95\,\% for up to 40\,250 devices, against 35\,000 for an earlier reinforcement-learning scheme.
+
+Daraseliya \textit{et al.}~\cite{daraseliya2026reactive} inferred the number of colliding NB-IoT devices from the received
+SNR with a classifier and used it for reactive barring. Preamble success stayed near 0.3 under overload, where conventional
+access falls below 0.05. Estimating the failure cause is therefore not new; using it inside a learning controller for a
+satellite channel is the step taken here.
+
+\section{Cluster B: NB-IoT NTN at the Physical and Timing Layer}
+Chougrani \textit{et al.}~\cite{chougrani2022nbiot} studied NPRACH detection over LEO without GNSS, with a differential
+round-trip delay of up to 1.4~ms and a Doppler shift of up to 41~kHz. Their receiver targets the 3GPP requirement of 99\,\%
+detection at 0.1\,\% false alarm, and their results are used here to build the GNSS-free detection regime. Kodheli
+\textit{et al.}~\cite{kodheli2021ra} showed which timers must be extended for the procedure to survive NTN delays and
+demonstrated it on a laboratory testbed with GEO-like delay. Shen \textit{et al.}~\cite{shen2025leo} and
+Lin~\cite{lin2025unified} addressed detection under large differential delay and Doppler.
+
+Jeong \textit{et al.}~\cite{jeong2025mtecd,jeong2026isc} and Lee \textit{et al.}~\cite{lee2025dl} showed that a collided
+preamble can be recognised at the satellite in the first step. Lee \textit{et al.} name the combination of collision-type
+estimation with reinforcement learning as future work.
+
+\section{Cluster C: Access Control for LEO Satellites}
+Liu \textit{et al.}~\cite{liu2022dyna} used deep Dyna-Q for access control in LEO IoT. Lee
+\textit{et al.}~\cite{lee2023erach} learned an emergent access protocol with a multi-agent actor--critic and reported
+54.6\,\% higher throughput than a conventional scheme. Feng \textit{et al.}~\cite{feng2026joint} combined Lyapunov
+optimisation with deep reinforcement learning for access and resource allocation, and Wu
+\textit{et al.}~\cite{wu2025scma} applied Q-learning to SCMA overload control.
+
+Two works are closest in purpose. Chen \textit{et al.}~\cite{chen2026channel} set multi-class barring factors and the RACH
+period analytically from the predicted SNR, and reduced the mean age of information by 30.2\,\% at 12\,000 devices. Wang
+\textit{et al.}~\cite{wang2025dual} adapt backoff intervals and barring factors to the network conditions for NB-IoT over
+LEO, together with a new hopping pattern. Neither adapts the repetition counts together with barring and backoff by
+learning.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Representative works and the parameters they adapt.}
+\label{tab:works}
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{llll}
+\toprule
+Work & Method & Parameters adapted & Channel\\
+\midrule
+\cite{tello2018acb} & analytical sweep & barring rate and time & terrestrial\\
+\cite{jiang2019rl} & tabular, linear, deep Q & NPRACH and data resources & terrestrial\\
+\cite{abera2025ddqn} & duelling double DQN & barring factor & terrestrial\\
+\cite{daraseliya2026reactive} & classifier and rule & transmission probability & terrestrial\\
+\cite{chougrani2022nbiot} & receiver design & none & LEO, NB-IoT\\
+\cite{liu2022dyna} & deep Dyna-Q & access opportunities, barring & LEO\\
+\cite{chen2026channel} & analytical & multi-class barring, RACH period & LEO\\
+\cite{wang2025dual} & adaptive mechanism & barring, backoff & LEO, NB-IoT\\
+\textbf{This work} & \textbf{tabular Q-learning} & \textbf{barring, backoff, repetitions} & \textbf{LEO, NB-IoT}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Research Gaps}
+\begin{description}[leftmargin=0pt]
+\item[G1. Terrestrial controllers assume a static channel.] None of the Cluster~A works uses satellite elevation or the
+remaining visibility.
+\item[G2. NB-IoT NTN studies stop at the physical layer.] Cluster~B models the channel carefully but leaves the access
+parameters fixed.
+\item[G3. Misses are not separated from collisions.] No learning controller in the reviewed set uses that separation in its
+state or reward.
+\item[G4. The short visibility window is rarely considered.] A pass offers about 1140--1530 decisions, so learning from
+zero inside a pass may be too slow.
+\item[G5. The three parameters are not learned together.] No reviewed work learns barring, backoff and repetitions jointly
+for NB-IoT NTN.
+\end{description}
+These gaps refer to the reviewed set, which is not an exhaustive search of the field.
+
+%======================================================================= 4
+\chapter{System Model}\label{ch:system}
+\section{Orbit and Pass Geometry}
+The geometry comes from the public two-line elements of four Sateliot satellites (epoch October 2026, altitude about
+577~km, inclination $97.67^\circ$), propagated for seven days with SGP4~\cite{vallado2006}. The ground site is Ahmedabad,
+India. The test set is every pass of one satellite that peaks at or above $20^\circ$, with a $10^\circ$ mask. This gives 14
+passes with peak elevations from $20^\circ$ to $86^\circ$ and durations from 364 to 490~s. Forty passes of the other three
+satellites are used only for pre-training.
+
+For every instant the simulator computes the elevation, the slant range $d$, the one-way delay $\tau=d/c$ and the Doppler
+shift at 2~GHz. The delay lies between 1.94 and 6.30~ms and the raw Doppler within $\pm46$~kHz (Figure~\ref{fig:geometry}).
+
+\begin{figure}[htb]\centering
+\includegraphics[width=\textwidth]{fig1_geometry}
+\caption{Geometry of the 14 test passes: (a) elevation, (b) one-way delay, (c) raw Doppler at 2~GHz, (d) outdoor uplink SNR
+in 3.75~kHz. The highest pass is highlighted.}
+\label{fig:geometry}
+\end{figure}
+
+\section{Uplink Link Budget}
+The uplink SNR follows the Set-4 satellite of TR~38.821~\cite{3gpp38821} as tabulated by Dwivedi
+\textit{et al.}~\cite{dwivedi2024efficient}:
+\begin{equation}
+\mathrm{SNR}=\mathrm{EIRP}+\frac{G}{T}-k_B-\mathrm{FSPL}(d)-L_{\mathrm{fix}}-12\Bigl(\frac{\theta}{104.7^\circ}\Bigr)^2
+-10\log_{10}B\ \ [\mathrm{dB}],
+\label{eq:snr}
+\end{equation}
+where $\theta$ is the off-nadir angle, $B=3.75$~kHz, and $L_{\mathrm{fix}}=8.3$~dB collects the fixed losses of
+Table~\ref{tab:link}. For the 600~km orbit of~\cite{dwivedi2024efficient} the model reproduces the published $-3.14$~dB at
+$30^\circ$ and $+4.93$~dB at $90^\circ$ (Figure~\ref{fig:link}a). On the 577~km test orbit the outdoor SNR runs from about
+$-9.6$~dB at the mask to $+5.3$~dB at zenith.
+
+Each meter adds its own coupling loss $L_i\sim\mathcal N(\mu_L,(4~\mathrm{dB})^2)$ for installation, building penetration and
+shadowing. The mean $\mu_L$ is 0~dB by default and is raised to 5 and 10~dB in the sensitivity study.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Uplink link-budget parameters (TR~38.821 Set-4).}
+\label{tab:link}
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Source\\
+\midrule
+Carrier frequency & 2~GHz (band 256) & \cite{3gpp36102}\\
+Device EIRP & $-7$~dBW (23~dBm) & \cite{dwivedi2024efficient}\\
+Satellite $G/T$ & $-18.6$~dB/K & \cite{dwivedi2024efficient}\\
+3~dB beamwidth & $104.7^\circ$ & \cite{dwivedi2024efficient}\\
+Atmospheric and shadowing loss & 0.1 and 3~dB & \cite{dwivedi2024efficient,3gpp38821}\\
+Scintillation and polarisation loss & 2.2 and 3~dB & \cite{dwivedi2024efficient,3gpp38821}\\
+Bandwidth $B$ & 3.75~kHz & \cite{3gpp36211}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Detection Model}
+A lone preamble with $n$ repetitions is detected with probability
+\begin{equation}
+P_d=\Bigl[1+e^{-k(\mathrm{SNR}-\mathrm{SNR}_{99}(n))-\ln 99}\Bigr]^{-1},\qquad
+\mathrm{SNR}_{99}(n)=0.9-2.35\log_2\frac n8+\Delta\ \ [\mathrm{dB}].
+\label{eq:pd}
+\end{equation}
+The curve passes through the NPRACH requirements of TS~36.104~\cite{3gpp36104}: 99\,\% detection at $-2.1$~dB with 8
+repetitions and at $-6.8$~dB with 32, shifted by $+3$~dB for a single receive branch. The slope $k=1.2$~dB$^{-1}$ is an
+assumption, because 3GPP fixes only the 99\,\% points. With GNSS, $\Delta=0$ (default). Without GNSS, $\Delta=10.3$~dB, a
+fit to Chougrani \textit{et al.}~\cite{chougrani2022nbiot} with residuals of $\pm1.4$~dB. Figure~\ref{fig:link}b shows the
+curves.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=\textwidth]{link_detection}
+\caption{(a) Outdoor uplink SNR against elevation. (b) Detection probability against preamble SNR.}
+\label{fig:link}
+\end{figure}
+
+\section{Random-Access Model}
+Time advances in decision epochs of 320~ms. At each epoch:
+\begin{enumerate}
+\item A meter with new data passes the barring check with probability $p$. If barred, it waits $(0.7+0.6U)\cdot4$~s, with $U$
+uniform on $[0,1]$, and checks again.
+\item A meter that passes measures its SNR (1~dB error), selects a CE level by comparison with $\mathrm{SNR}_{99}$ of the
+active profile, and picks a subcarrier of that pool at random. The pools have 24, 12 and 12 subcarriers.
+\item The attempt ends in exactly one outcome: \emph{collision} if two or more meters share the subcarrier (no capture
+effect); \emph{miss} if a lone preamble is not detected; \emph{timeout} if it is detected but the timing error exceeds the
+cyclic prefix; otherwise \emph{success}.
+\item A failed meter backs off for a uniform time in $[0,\mathrm{BI}]$, moves up one CE level after four failures, and is
+dropped after ten.
+\end{enumerate}
+Timeouts affect the 10\,\% of meters assumed to have a stale GNSS fix. Their timing error is uniform between zero and the
+differential round-trip delay $2W\cos\phi/c$, where $\phi$ is the elevation and $W=250$~km the beam
+diameter~\cite{chougrani2022nbiot}. After a timeout the meter regains its fix with probability 0.5.
+
+\section{Traffic Model}
+Each pass offers $N=1000$ meters by default. Of these, 70\,\% send periodic reports spread uniformly over the pass, and
+30\,\% form an alarm burst of 10~s at a random time, with the Beta(3,4) profile of TR~37.868~\cite{3gpp37868}
+(Figure~\ref{fig:traffic}). All schemes see the same arrivals, losses and GNSS flags for a given pass and seed, so every
+comparison is paired.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.88\textwidth]{traffic}
+\caption{One realisation of the traffic model for $N=1000$ and a 430~s pass.}
+\label{fig:traffic}
+\end{figure}
+
+\section{Metrics and Statistics}\label{sec:stats}
+The primary metric is $\Psd$, the fraction of meters served within $D=10$~s. Secondary metrics are the fraction served within
+the pass $P_s$, the drop rate, the mean delay of served meters, and the preamble airtime per served meter, which is a proxy
+for energy.
+
+Every scheme runs on 14 passes with 10 seeds, that is, 140 paired runs. Differences are tested with the two-sided Wilcoxon
+signed-rank test~\cite{wilcoxon1945} and Holm correction~\cite{holm1979}. The ten seeds of a pass share the same geometry, so
+they are not fully independent. The main comparisons are therefore repeated on the 14 pass averages, and a difference at
+nominal load is claimed only if it also holds at that level.
+
+%======================================================================= 5
+\chapter{Controller Design}\label{ch:controller}
+\section{Overview}
+Figure~\ref{fig:loop} shows the closed loop. Every quantity on the controller side is available at the base station.
+
+\begin{figure}[htb]\centering
+\resizebox{\textwidth}{!}{\diagram{loop}}
+\caption{Closed control loop, executed once per 320~ms epoch.}
+\label{fig:loop}
+\end{figure}
+
+\section{Load and Cause Estimator}
+In each CE pool the receiver counts idle-looking subcarriers, detected single preambles, subcarriers flagged as collided, and
+Msg3 failures. The collision detector is assumed to flag a detected collision with probability 0.95. This is more pessimistic
+than the miss rates below 1\,\% reported for such detectors~\cite{jeong2025mtecd,jeong2026isc}; false alarms are not modelled.
+
+If the attempts per subcarrier are Poisson with mean $\lambda$ and $\bar P_d$ is the mean detection probability, then
+\begin{align}
+\Pr(\text{collided})&=1-e^{-\lambda}(1+\lambda),\\
+\Pr(\text{detected single})&=\lambda e^{-\lambda}\bar P_d,\\
+\Pr(\text{idle-looking})&=e^{-\lambda}\bigl(1+\lambda(1-\bar P_d)\bigr).
+\end{align}
+A grid search over $(\lambda,\bar P_d)$ gives the maximum-likelihood estimate $\hat\lambda$. For a pool of $R$ subcarriers
+with $s$ detected singles, the estimates are
+\begin{align}
+\hat n&=R\hat\lambda, & \hat c&=R\hat\lambda\bigl(1-e^{-\hat\lambda}\bigr), &
+\hat m&=\max\bigl(0,\,R\hat\lambda e^{-\hat\lambda}-s\bigr),
+\end{align}
+for attempts, colliding meters and misses. The timeouts $\hat t$ are the Msg3 failures that unflagged collisions do not
+explain. In Monte-Carlo tests the load bias is below 15\,\% and the miss error below one meter per opportunity.
+
+\section{State, Action and Reward}
+Tables~\ref{tab:state} and~\ref{tab:action} define the $3\times3\times3\times4=108$ states and the $5\times4\times3=60$
+actions.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{State components.}
+\label{tab:state}
+\begin{tabular}{lll}
+\toprule
+Component & Bins & Obtained from\\
+\midrule
+Load $\hat\lambda$ per subcarrier & $<0.3$ / $0.3$--$1$ / $>1$ & estimator\\
+Elevation & $<20^\circ$ / $20$--$50^\circ$ / $>50^\circ$ & ephemeris\\
+Pass phase & first / middle / last third & ephemeris\\
+Dominant failure cause & low / collision / miss / timeout & estimator\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Action components.}
+\label{tab:action}
+\begin{tabular}{lll}
+\toprule
+Parameter & Levels & Basis\\
+\midrule
+Barring factor $p$ & 0.1, 0.3, 0.5, 0.7, 1.0 & \cite{3gpp36331}\\
+Backoff Indicator & 256, 1024, 4096, 16384~ms & \cite{3gpp36321}\\
+Repetitions (CE0, CE1, CE2) & low $\{2,8,32\}$, mid $\{4,16,64\}$, high $\{8,32,128\}$ & \cite{3gpp36331}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reward of one epoch is
+\begin{equation}
+r=\underbrace{\frac{w_sn_s-w_c\hat c-w_m\hat m-w_t\hat t}{R_{\mathrm{act}}}}_{\text{success and failures}}
+-\underbrace{w_e\frac{\sum_k\hat n_kn_k^{\mathrm{rep}}}{R_{\mathrm{act}}\,n_{\max}^{\mathrm{rep}}}}_{\text{airtime}}
+-\underbrace{w_d\min\!\Bigl(\frac{\bar T_b\frac{1-p}{p}+\hat f\frac{\mathrm{BI}}2}{D},\,3\Bigr)}_{\text{deferral}},
+\label{eq:reward}
+\end{equation}
+where $n_s$ is the number of successes, $R_{\mathrm{act}}$ the number of active subcarriers, $n_k^{\mathrm{rep}}$ the
+repetitions at level $k$, $\bar T_b=4$~s the mean barring time and $\hat f$ the estimated failure share. The weights are
+$(w_s,w_c,w_m,w_t,w_e,w_d)=(1,1,0.5,0.5,0.1,0.5)$. The first term normalises by active subcarriers rather than by
+transmissions, because otherwise heavy barring would improve the reward simply by reducing the number of attempts. The last
+term approximates the wait that the chosen barring and backoff impose on a meter. A unit test confirms that changing the
+simulator's ground truth does not change the reward.
+
+\section{Learning Procedure}
+Figure~\ref{fig:learning} shows the procedure for one pass, with $\alpha=0.12$ and $\gamma=0.9$.
+\begin{itemize}
+\item \textbf{Warm start (proposed).} The table is pre-trained on 120 passes: the 40 training passes, cycled three times with
+random load, coupling loss and stale-GNSS share. Exploration falls from 1.0 to 0.05. During a test pass the table keeps
+learning, with $\varepsilon$ decaying from 0.10 to 0.05.
+\item \textbf{Cold start.} The table starts at zero and learns only within the test pass, with $\varepsilon$ decaying from
+1.0 to 0.05.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\resizebox{!}{.6\textheight}{\diagram{learning}}
+\caption{Learning and control flow for one satellite pass.}
+\label{fig:learning}
+\end{figure}
+
+The table holds $108\times60$ double-precision values, about 52~kB. One decision needs a 60-entry maximum and one update
+changes a single entry, so no accelerator is required.
+
+\section{Baselines and Ablations}
+\begin{description}[leftmargin=12mm,labelwidth=10mm]
+\item[B1] Fixed terrestrial-style setting: $p=1$, BI~$=256$~ms, low repetitions.
+\item[B2] Static NTN-aware setting: $p=0.7$, BI~$=1024$~ms, mid repetitions. 3GPP defines no such default, so B2 is a
+moderate engineering choice.
+\item[B3] The same learner trained on a terrestrial channel (fixed 4.93~dB SNR, no delay, no GNSS errors), with only load and
+cause in its state, and used without further learning.
+\item[B4] A hand-written heuristic that sets repetitions from elevation, and barring and backoff from the load estimate.
+\item[B5] The best of all 60 fixed actions, found by exhaustive search \emph{on the test passes}: $p=1$, BI~$=1024$~ms, high
+repetitions. It is a reference, not a deployable scheme.
+\end{description}
+Two ablations test the value of cause information. \emph{Lumped reward} replaces the three failure weights by their mean.
+\emph{No cause information} also removes the cause from the state.
+
+%======================================================================= 6
+\chapter{Implementation}\label{ch:implementation}
+\section{Software}
+The simulator is written in Python~3.12 with Skyfield (SGP4), NumPy, SciPy, pandas and Matplotlib. Figure~\ref{fig:dataflow}
+shows the modules. Every parameter is defined once, in a YAML file, with a tag that records its source.
+
+\begin{figure}[htb]\centering
+\resizebox{\textwidth}{!}{\diagram{dataflow}}
+\caption{Software modules and data flow.}
+\label{fig:dataflow}
+\end{figure}
+
+\section{Simulation Flow}
+Figure~\ref{fig:simflow} shows one run. Ground-truth outcomes are logged for analysis but are never passed to the controller.
+
+\begin{figure}[htbp]\centering
+\resizebox{!}{.47\textheight}{\diagram{simflow}}
+\caption{Flow of one simulation run.}
+\label{fig:simflow}
+\end{figure}
+
+\section{Verification}
+Eighteen automated tests check the properties that this report relies on; Table~\ref{tab:tests} lists the main ones. All 18
+pass.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Main acceptance tests.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Area & Property checked\\
+\midrule
+Geometry & durations, delay and Doppler in range; training and test passes are disjoint\\
+Link budget & $-3.14$~dB at $30^\circ$ and $+4.93$~dB at $90^\circ$ for a 600~km orbit\\
+Detection & 99\,\% at the TS~36.104 points; GNSS-free fit to the published data\\
+Outcomes & exactly one outcome per attempt; no timeouts without stale-GNSS meters\\
+Estimator & load bias below 15\,\%, miss error below one meter\\
+Reward & independent of ground truth\\
+Reproducibility & identical results from the same seed; identical traffic for all schemes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducibility}
+The complete campaign was re-run from the stored configuration and seeds, on a second Python version, while this report was
+being finalised. Every result file matched the original exactly. The re-run took 14~minutes on a 12-thread laptop; the
+original run took 33~minutes.
+
+\section{Design Lessons}
+Two problems shaped the final design. First, an early reward normalised by transmissions favoured heavy barring and had to be
+changed. Second, the first warm-start table was under-trained, because exploration was still about 0.2 when pre-training
+ended. This led to the declared design iteration of Section~\ref{sec:iteration}.
+
+%======================================================================= 7
+\chapter{Results and Discussion}\label{ch:results}
+\section{Nominal Load}
+Table~\ref{tab:main} and Figure~\ref{fig:main} compare all schemes at $N=1000$ and $\mu_L=0$~dB. Table~\ref{tab:diff} gives
+the paired differences with pass-level confidence intervals.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Main results at $N=1000$, $\mu_L=0$~dB. Mean over 140 paired runs, with 95\,\% confidence intervals for the two main
+metrics.}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lccccc}
+\toprule
+Scheme & $\Psd$ & $P_s$ & Drop rate & Delay [s] & Airtime [ms]\\
+\midrule
+\textbf{Proposed (warm start)} & $\mathbf{0.668\pm0.019}$ & 0.756 & 0.223 & 4.06 & $2034\pm164$\\
+Proposed (cold start) & $0.607\pm0.022$ & 0.794 & 0.164 & 7.37 & $1803\pm143$\\
+Ablation: lumped reward & $0.652\pm0.021$ & 0.737 & 0.231 & 3.97 & $2040\pm149$\\
+Ablation: no cause information & $0.654\pm0.019$ & 0.745 & 0.229 & 4.19 & $2254\pm174$\\
+\midrule
+B1: fixed terrestrial & $0.619\pm0.016$ & 0.619 & 0.377 & 0.85 & $1687\pm93$\\
+B2: static NTN-aware & $0.663\pm0.018$ & 0.722 & 0.262 & 3.49 & $2246\pm147$\\
+B3: terrestrial-trained Q & $0.681\pm0.021$ & 0.755 & 0.217 & 3.84 & $1912\pm140$\\
+B4: heuristic & $0.730\pm0.018$ & 0.773 & 0.204 & 2.71 & $3259\pm268$\\
+B5: best fixed (genie) & $0.745\pm0.017$ & 0.775 & 0.208 & 2.14 & $3367\pm236$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]\centering
+\includegraphics[width=\textwidth]{main_results}
+\caption{Deadline success and preamble airtime of all schemes at nominal load, with 95\,\% confidence intervals.}
+\label{fig:main}
+\end{figure}
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Proposed controller minus each reference at nominal load, with 95\,\% confidence intervals. Intervals and
+Holm-corrected $p$-values use the 14 pass averages.}
+\label{tab:diff}
+\begin{tabular}{lccc}
+\toprule
+Compared with & $\Psd$ difference [pp] & $p$ & Airtime difference [ms]\\
+\midrule
+B1: fixed terrestrial & $+5.0$ \,[$+4.3,+5.7$] & 0.001 & $+348$ \,[$+188,+508$]\\
+B2: static NTN-aware & $+0.5$ \,[$-0.0,+1.1$] & 0.084 & $-212$ \,[$-276,-147$]\\
+B3: terrestrial-trained Q & $-1.3$ \,[$-1.9,-0.7$] & 0.002 & $+122$ \,[$+53,+192$]\\
+B4: heuristic & $-6.1$ \,[$-6.9,-5.3$] & 0.001 & $-1224$ \,[$-1498,-951$]\\
+B5: best fixed (genie) & $-7.7$ \,[$-8.7,-6.7$] & 0.001 & $-1332$ \,[$-1519,-1145$]\\
+Ablation: lumped reward & $+1.6$ \,[$+0.6,+2.5$] & 0.010 & $-6$ \,[$-85,+73$]\\
+Ablation: no cause information & $+1.4$ \,[$+0.8,+1.9$] & 0.001 & $-220$ \,[$-294,-146$]\\
+Proposed (cold start) & $+6.1$ \,[$+4.6,+7.6$] & 0.001 & $+232$ \,[$+159,+304$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Against the static settings.} The controller clearly beats B1. Against B2 the two schemes are equal in deadline
+success: the difference of 0.5~pp is significant over the 140 runs ($p<10^{-3}$) but not over the 14 passes ($p=0.08$), so no
+gain is claimed. The controller does use 9\,\% less airtime and drops 3.9~pp fewer meters, and both hold at the pass level. Its
+mean delay is 0.57~s longer.
+
+\paragraph{Against the heuristic and the best fixed setting.} B4 and B5 serve 6.1 and 7.7~pp more meters in time, but spend
+about 60\,\% more airtime. Figure~\ref{fig:pareto} shows this trade-off for all 60 fixed configurations on the two seeds used
+for the exhaustive search. No fixed configuration is better than the controller on both axes. The nearest one ($p=1$,
+BI~$=4096$~ms, mid repetitions) serves 0.35~pp more for 6.8\,\% more airtime.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.92\textwidth]{pareto}
+\caption{Deadline success against airtime for the 60 fixed configurations and the main schemes (28 paired runs each).}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{Value of cause information.} Replacing the three failure weights by their mean costs 1.6~pp. Removing the cause
+from the state as well changes nothing further ($+0.2$~pp, not significant). The benefit therefore comes from how failures are
+weighted in the reward, not from the extra state variable.
+
+\paragraph{Terrestrial-trained table.} B3 is 1.3~pp better than the proposed controller and uses 6\,\% less airtime. At nominal
+load, satellite geometry in the state brought no benefit. B3 also differs in its training channel and does not learn online,
+so this is not a controlled ablation of the geometry alone. Section~\ref{sec:load} shows that the ranking reverses at high
+load.
+
+\paragraph{Warm and cold start.} Pre-training adds 6.1~pp of deadline success and shortens the mean delay by 3.3~s. The cold
+learner bars more, so it drops fewer meters but serves them later. Figure~\ref{fig:pretrain} shows the pre-training history.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.9\textwidth]{pretraining}
+\caption{Pre-training of the warm-start table. Single passes scatter widely because each one draws a new load, coupling loss
+and stale-GNSS share.}
+\label{fig:pretrain}
+\end{figure}
+
+\section{Behaviour Inside the Pass}
+Figure~\ref{fig:elev} shows the per-attempt success rate against elevation. Below about $35^\circ$ the controller trails B4 and
+B5, which use more repetitions; above $40^\circ$ the learned and heuristic schemes are close. Figure~\ref{fig:cdf} shows the
+access delay. B1 looks fastest, but only among the 62\,\% of meters that it serves.
+
+\begin{figure}[htb]\centering
+\begin{minipage}[t]{.485\textwidth}\centering
+\includegraphics[width=\textwidth]{fig2_success_vs_elevation}
+\caption{Per-attempt success rate against elevation (mean, 95\,\% CI over runs).}\label{fig:elev}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\textwidth}\centering
+\includegraphics[width=\textwidth]{fig3_delay_cdf}
+\caption{Access-delay distribution of served meters.}\label{fig:cdf}
+\end{minipage}
+\end{figure}
+
+Figure~\ref{fig:perpass} breaks the result down by pass. The ranking is stable: B5 leads on all 14 passes. The gap between the
+controller and B5 is larger on the seven lowest passes (9.2~pp) than on the seven highest (6.2~pp), because at low elevation
+detection limits success and extra repetitions pay off most.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.9\textwidth]{per_pass}
+\caption{Deadline success per test pass, averaged over ten seeds. The vertical axis starts at 40\,\%.}
+\label{fig:perpass}
+\end{figure}
+
+Figure~\ref{fig:failures} shows the true failure causes and the chosen actions. Collisions are the most frequent failure near
+both horizons, where weak meters crowd the small CE2 pool. The proposed controller keeps about 40--70 CE2 repetitions on
+average and lowers $p$ in two phases of the pass. The variant without cause information moves to the high-repetition profile
+late in the pass and uses 11\,\% more airtime for lower success. Timeouts are 2.7\,\% of attempts.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=\textwidth]{fig4_failure_breakdown}
+\caption{True failure causes (top), barring factor (middle) and CE2 repetitions (bottom) over the pass, for the proposed
+controller and the two ablations.}
+\label{fig:failures}
+\end{figure}
+
+Figure~\ref{fig:convergence} compares warm and cold start. The warm-start reward is higher throughout the pass. The cold learner
+succeeds slightly more often per attempt, because it defers more and so attempts less, yet it serves fewer meters in time.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.6\textwidth]{fig5_convergence}
+\caption{Reward and per-attempt success over the pass for warm start, cold start and B5.}
+\label{fig:convergence}
+\end{figure}
+
+\section{Sensitivity to Load and Coupling Loss}\label{sec:load}
+The load sweep uses four passes and four seeds per point, at mean coupling losses of 0, 5 and 10~dB. B5 keeps the action tuned
+at nominal load. Figure~\ref{fig:load} and Table~\ref{tab:load} show the pooled results and Figure~\ref{fig:heat} the detail.
+
+\begin{figure}[htb]\centering
+\includegraphics[width=.9\textwidth]{load}
+\caption{Deadline success against load, averaged over the three coupling losses (48 paired runs per point).}
+\label{fig:load}
+\end{figure}
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Proposed controller minus each reference in deadline success [pp], averaged over coupling loss.}
+\label{tab:load}
+\begin{tabular}{lcccc}
+\toprule
+Compared with & $N=200$ & $N=1000$ & $N=3000$ & $N=5000$\\
+\midrule
+B2: static NTN-aware & $-1.7$ & $-2.1$ & $+0.4$ & $+4.5$\\
+B3: terrestrial-trained Q$^{\dagger}$ & $-4.9$ & $-2.9$ & $+3.8$ & $+5.6$\\
+B4: heuristic & $-9.6$ & $-7.7$ & $+6.5$ & $+4.4$\\
+B5: best fixed at nominal load & $-9.6$ & $-8.4$ & $+8.1$ & $+4.6$\\
+\bottomrule
+\end{tabular}
+
+\smallskip{\footnotesize $^{\dagger}$ Supplementary run, added after the main campaign.}
+\end{table}
+
+\begin{figure}[htb]\centering
+\includegraphics[width=\textwidth]{fig6_sensitivity}
+\caption{Gain of the proposed controller over B2 (left) and over B5 (right), in pp. Blue cells are gains, red cells are losses.}
+\label{fig:heat}
+\end{figure}
+
+Up to nominal load the fixed and heuristic schemes are better. At three to five times that load the order reverses. The
+high-repetition setting then fills the CE2 pool, and for outdoor meters its median airtime per served meter is about three times
+that of the controller (8.0 against 2.9~s at $N=3000$, and 14.8 against 4.9~s at $N=5000$). Against B2 the gain is clear only at
+$N=5000$. The controller also overtakes B3, so what it learned from satellite passes does help once the cell is overloaded.
+
+\paragraph{How close is this to the best possible?} As a supplementary check, the exhaustive search was repeated at heavy load
+for $\mu_L=0$~dB. A fixed setting tuned for $N=3000$ beats the controller by 3.8~pp, and one tuned for $N=5000$ by 9.4~pp. The
+controller is thus more robust than a setting tuned for the wrong load, but it does not reach a setting tuned for the right one.
+
+\paragraph{Other sweeps.} Table~\ref{tab:sweeps} summarises the remaining sweeps. The controller follows B2 across the stale-GNSS
+share and the altitude. It falls behind B2 when the opportunity period is doubled to 640~ms. If no meter has GNSS, detection
+collapses for every scheme and the controller is the weakest: it was never trained in that regime.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Other sweeps: deadline success at the two ends of each range ($N=1000$, $\mu_L=0$~dB).}
+\label{tab:sweeps}
+\begin{tabular}{llccc}
+\toprule
+Sweep & Range & Proposed & B2 & Strongest reference\\
+\midrule
+Stale-GNSS share & 0--30\,\% & 0.69--0.65 & 0.68--0.65 & B5: 0.77--0.72\\
+Opportunity period & 160--640~ms & 0.69--0.61 & 0.68--0.64 & B4: 0.74--0.72\\
+Altitude (synthetic orbits) & 500--800~km & 0.80--0.59 & 0.79--0.58 & B4: 0.84--0.66\\
+GNSS-free detection & $\Delta=10.3$~dB & 0.10 & 0.13 & B5: 0.17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Declared Design Iteration}\label{sec:iteration}
+The first version had no deferral term in the reward and only 30 pre-training passes. It reached $\Psd=0.492$, and its warm start
+was worse than its cold start. Two changes were written down, with their values, before version~2 was coded: the deferral term
+($w_d=0.5$) and the 120-pass pre-training schedule. Nothing else was changed. Table~\ref{tab:versions} reports both versions.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Version 1 against version 2, with identical simulator, seeds and baselines.}
+\label{tab:versions}
+\begin{tabular}{lcc}
+\toprule
+Quantity & Version 1 & Version 2 (final)\\
+\midrule
+Proposed, $\Psd$ & 0.492 & 0.668\\
+Proposed, mean delay [s] & 11.2 & 4.06\\
+Proposed, airtime [ms] & 1624 & 2034\\
+Cold start, $\Psd$ & 0.558 & 0.607\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+Table~\ref{tab:expect} compares the outcome with what was expected at the start of the project.
+
+\begin{table}[htb]\centering\small\singlespacing
+\caption{Expectations and outcomes.}
+\label{tab:expect}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{52mm}>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Expectation & Met? & Evidence\\
+\midrule
+Beats a terrestrial-style setting & yes & $+5.0$~pp over B1\\
+Beats a static NTN-aware setting & partly & equal success, 9\,\% less airtime, 3.9~pp fewer drops\\
+Separating causes helps & yes & $+1.4$ to $+1.6$~pp, through the reward\\
+Satellite geometry helps & not at nominal load & B3 is 1.3~pp better at $N=1000$, worse at $N\ge3000$\\
+Learning converges within one pass & no & cold start stays 6.1~pp below warm start\\
+Degrades gracefully under heavy load & yes & $+4.4$ to $+8.1$~pp over B4 and B5 at $N\ge3000$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The results support a limited claim. The controller needs no tuning for a particular load, saves airtime, and loses less than
+fixed or heuristic settings when the load is far above its nominal value. Where the load is known and stable, a tuned fixed
+setting is simpler and better.
+
+\section{Limitations}
+\begin{itemize}
+\item The study is simulation-only, with one ground site, one satellite in view and no handover.
+\item Parameters are assumed to change every 320~ms. In NB-IoT, NPRACH settings are part of the system information and normally
+change much more slowly, so a deployment would need faster signalling or a slower control loop.
+\item The detection slope, the stale-GNSS share and the timing-error model are assumptions. Coupling loss is drawn from an
+untruncated normal distribution, so some meters are better than the nominal outdoor link.
+\item There is no capture effect, which slightly overstates collision losses, and detector false alarms are not modelled.
+\item B5 is tuned on the test passes, so it is a reference and not a fair competitor.
+\item The load sweep uses only four of the 14 passes.
+\end{itemize}
+
+%======================================================================= 8
+\chapter{Conclusion and Future Work}\label{ch:conclusion}
+\section{Conclusion}
+This project built a Q-learning controller that sets access barring, backoff and preamble repetitions for NB-IoT smart meters
+served by a LEO satellite. The controller uses only counters and ephemeris that a base station has, estimates why attempts fail,
+and fits in a 52~kB table.
+
+On 14 real satellite passes it matched a static NTN-aware configuration at nominal load with 9\,\% less airtime and 3.9~pp fewer
+dropped meters. The heuristic and the best fixed setting served 6.1 and 7.7~pp more meters in time, for about 60\,\% more
+airtime. At three to five times the nominal load the controller led both by 4.4--8.1~pp. Cause-aware reward weights added about
+1.5~pp, and pre-training on other satellites added 6.1~pp.
+
+The limits are equally clear. Satellite geometry in the state did not help at nominal load, a fixed setting tuned for the actual
+load remains better, and the approach fails when detection collapses without GNSS.
+
+\section{Future Work}
+\begin{itemize}
+\item \textbf{Slower control loop:} update repetitions at the system-information rate, and only barring and backoff quickly.
+\item \textbf{Load-aware policy:} refine the load state, whose highest bin covers everything above one attempt per subcarrier,
+to close the gap to settings tuned for heavy load.
+\item \textbf{Detection-aware reward:} add the estimated detection probability, so that coverage loss is not answered with
+barring.
+\item \textbf{Several satellites:} include handover and the option to defer a meter to the next pass.
+\item \textbf{Hardware and field data:} validate the estimator on a testbed such as~\cite{kodheli2021ra} and replace the
+synthetic traffic with measured AMI traces.
+\end{itemize}
+
+%======================================================================= appendices
+\appendix
+\chapter{Simulation Parameters}
+\begingroup\footnotesize\singlespacing
+\begin{longtable}{@{}p{48mm}p{72mm}p{25mm}@{}}
+\caption{Complete parameter set of the final configuration.}\\
+\toprule Parameter & Value & Source\\ \midrule\endfirsthead
+\toprule Parameter & Value & Source\\ \midrule\endhead
+\bottomrule\endfoot
+\multicolumn{3}{@{}l}{\textit{Orbit and geometry}}\\
+Satellites & 4 Sateliot TLEs, epoch October 2026 & public TLEs\\
+Altitude, inclination & about 577~km, $97.67^\circ$ & TLEs\\
+Propagation & SGP4, 7 days after epoch & \cite{vallado2006}\\
+Ground site & Ahmedabad, India & design\\
+Test passes & 14 (one satellite; mask $10^\circ$, peak $\ge20^\circ$) & design\\
+Training passes & 40 (the other three satellites) & design\\ \midrule
+\multicolumn{3}{@{}l}{\textit{Link and detection}}\\
+Link budget & see Table~\ref{tab:link} & \cite{dwivedi2024efficient,3gpp38821}\\
+Coupling loss & $\mathcal N(\mu_L,(4~\mathrm{dB})^2)$; $\mu_L=0$ (swept 5, 10~dB) & assumption\\
+$\mathrm{SNR}_{99}$ at 8 repetitions & 0.9~dB (one receive branch) & \cite{3gpp36104}\\
+Gain per doubling & 2.35~dB & \cite{3gpp36104}\\
+Logistic slope $k$ & 1.2~dB$^{-1}$ & assumption\\
+GNSS-free offset $\Delta$ & 10.3~dB & fit to \cite{chougrani2022nbiot}\\ \midrule
+\multicolumn{3}{@{}l}{\textit{Random access}}\\
+Preamble & format 1: CP 266.7~\textmu s, 6.4~ms per repetition & \cite{3gpp36211}\\
+CE pools & 24 / 12 / 12 subcarriers & design, \cite{3gpp36331}\\
+Decision epoch & 320~ms (swept 160, 640~ms) & design\\
+Barring wait & $(0.7+0.6U)\cdot4$~s & \cite{3gpp36331}\\
+Retries & CE level up after 4 failures, drop after 10 & design, \cite{3gpp36321}\\
+Collision-detector probability & 0.95 & assumption\\
+Stale-GNSS share & 10\,\% (swept 0, 30\,\%) & assumption\\
+Beam diameter $W$ & 250~km & \cite{chougrani2022nbiot}\\
+CE-selection SNR error & 1~dB & assumption\\ \midrule
+\multicolumn{3}{@{}l}{\textit{Traffic}}\\
+Meters per pass $N$ & 1000 (swept 200, 3000, 5000) & design\\
+Alarm burst & 30\,\%, Beta(3,4) over 10~s & design, \cite{3gpp37868}\\ \midrule
+\multicolumn{3}{@{}l}{\textit{Controller and evaluation}}\\
+States, actions & 108, 60 & design\\
+Reward weights & $(1,1,0.5,0.5,0.1,0.5)$ & design\\
+$\alpha$, $\gamma$ & 0.12, 0.9 & design\\
+Exploration & warm $0.10\to0.05$; cold $1.0\to0.05$ & design\\
+Pre-training & 120 passes ($40\times3$) & design\\
+Deadline $D$ & 10~s & design\\
+Runs & 14 passes $\times$ 10 seeds per scheme & design\\
+\end{longtable}
+\endgroup
+
+\chapter{Reproducing the Study}
+The code is in the folder \texttt{nbiot\_ntn\_qlearning}; the report, its figures and the supplementary checks are in
+\texttt{final\_report}.
+
+\begingroup\small\singlespacing
+\begin{verbatim}
+cd nbiot_ntn_qlearning
+python -m pip install -r requirements.txt
+python -m pytest -q tests/test_simulation.py    # 18 acceptance tests
+python main.py                                  # full campaign
+python main.py --plots-only                     # redraw figures only
+python main.py --config config/v1.yaml --results-dir results_v1 \
+               --figs-dir figs_v1               # version 1
+
+cd ../final_report
+python extra_checks.py                          # pass-level tests
+python extra_checks.py --simulate               # extra load sweeps
+python make_figures.py                          # report figures
+\end{verbatim}
+\endgroup
+
+The results folder contains the per-run metrics, the delay samples, the epoch logs of three seeds, the exhaustive search, the
+statistical tests and the Q-tables. A manifest records the configuration hash, the seeds, the test passes and the package
+versions.
+
+%======================================================================= references
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{References}
+\begingroup\singlespacing\small
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\endgroup
+\end{document}

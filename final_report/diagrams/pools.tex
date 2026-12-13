@@ -1,0 +1,9 @@
+\begin{tikzpicture}[node distance=5mm]
+  \node[box, minimum width=34mm] (m) {Meter measures\\its SNR};
+  \node[box, right=20mm of m, minimum width=62mm] (c1) {CE1: 12 subcarriers, more repetitions};
+  \node[box, above=of c1, minimum width=62mm] (c0) {CE0: 24 subcarriers, few repetitions};
+  \node[box, below=of c1, minimum width=62mm] (c2) {CE2: 12 subcarriers, most repetitions};
+  \draw[arr] (m.east) -- ++(7mm,0) |- node[pos=0.75,above,lab]{strong} (c0.west);
+  \draw[arr] (m) -- (c1);
+  \draw[arr] (m.east) -- ++(7mm,0) |- node[pos=0.75,below,lab]{weak} (c2.west);
+\end{tikzpicture}
